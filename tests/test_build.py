@@ -20,7 +20,6 @@ import os
 import subprocess
 from pathlib import Path
 
-import pytest
 import yaml
 
 REPO_ROOT = Path(__file__).parent.parent
@@ -100,7 +99,6 @@ def _run_build(workdir: Path, template: str) -> subprocess.CompletedProcess[str]
     )
 
 
-@pytest.mark.xfail(strict=True, reason="build mode passes local_build as a -var")
 def test_build_accepts_template_without_local_build(tmp_path: Path) -> None:
     """A template that does not declare local_build still builds."""
     result = _run_build(tmp_path, NULL_BUILD)
