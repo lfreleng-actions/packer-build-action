@@ -447,7 +447,12 @@ runs:
 
           PACKER_CMD+=(-var-file=cloud-env.json)
           PACKER_CMD+=("-var-file=${VARS_FILE}")
-          PACKER_CMD+=(-var local_build=true)
+          # local_build selects the SSH options that work through a
+          # bastion in templates that declare it. Packer rejects a -var
+          # naming an undeclared variable but ignores one set through the
+          # environment, so this reaches the templates that want it
+          # without breaking those that do not.
+          export PKR_VAR_local_build=true
           if [[ -n "$BASTION_IP" ]]; then
             PACKER_CMD+=(-var "ssh_bastion_host=${BASTION_IP}")
             PACKER_CMD+=(-var "ssh_bastion_username=${BASTION_SSH_USER}")
