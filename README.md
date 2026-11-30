@@ -288,14 +288,19 @@ The workflow file remains for reference but stays inactive (no auto-triggers) an
 **Bastion Configuration:**
 
 ```yaml
-tailscale_auth_key: ${{ secrets.TAILSCALE_AUTH_KEY }}
+tailscale_auth_key: ${{ steps.authkey.outputs.key }}
 ```
 
 **Required Secrets:**
 
-- `TAILSCALE_AUTH_KEY`
+- `TAILSCALE_OAUTH_CLIENT_ID`
+- `TAILSCALE_OAUTH_SECRET`
 
-**Note:** Prefer OAuth methods over legacy auth keys.
+**Note:** Tailscale auth keys expire after at most 90 days, so a stored
+key fails over time with `invalid key: API key does not exist`. The test
+mints a one-hour, reusable, ephemeral key tagged `tag:ci,tag:bastion`
+from the OAuth client on each run and passes it to the bastion as a
+plain auth key. Prefer OAuth methods over legacy auth keys.
 
 ---
 

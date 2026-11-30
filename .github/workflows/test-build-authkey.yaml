@@ -128,14 +128,53 @@ jobs:
           persist-credentials: false
 
       # ========================================
-      # Step 1: Setup Bastion with Legacy Auth Key
+      # Step 1: Mint a short-lived auth key
+      # ========================================
+      # Tailscale caps auth key lifetime at 90 days, so a stored key goes
+      # stale ("API key does not exist"). Mint one per run from the OAuth
+      # client; the bastion action still gets a plain auth key, so the
+      # legacy path is exercised unchanged. Reusable because both the
+      # runner and the bastion join with it; it expires after 1h.
+      - name: Mint short-lived Tailscale auth key
+        id: authkey
+        env:
+          TS_OAUTH_CLIENT_ID: ${{ secrets.TAILSCALE_OAUTH_CLIENT_ID }}
+          TS_OAUTH_SECRET: ${{ secrets.TAILSCALE_OAUTH_SECRET }}
+        run: |
+          set -euo pipefail
+          token=$(curl -fsS --retry 3 -X POST \
+            "https://api.tailscale.com/api/v2/oauth/token" \
+            -u "${TS_OAUTH_CLIENT_ID}:${TS_OAUTH_SECRET}" \
+            -d "grant_type=client_credentials" \
+            -d "scope=auth_keys" | jq -r '.access_token')
+          if [[ -z "${token}" || "${token}" == "null" ]]; then
+            echo "::error::Failed to get a Tailscale OAuth token"
+            exit 1
+          fi
+          echo "::add-mask::${token}"
+
+          key=$(curl -fsS --retry 3 -X POST \
+            "https://api.tailscale.com/api/v2/tailnet/-/keys" \
+            -H "Authorization: Bearer ${token}" \
+            -H "Content-Type: application/json" \
+            -d '{"capabilities":{"devices":{"create":{"reusable":true,"ephemeral":true,"preauthorized":true,"tags":["tag:ci","tag:bastion"]}}},"expirySeconds":3600,"description":"packer-build-action authkey test"}' \
+            | jq -r '.key')
+          if [[ -z "${key}" || "${key}" == "null" ]]; then
+            echo "::error::Failed to mint a Tailscale auth key"
+            exit 1
+          fi
+          echo "::add-mask::${key}"
+          echo "key=${key}" >> "$GITHUB_OUTPUT"
+
+      # ========================================
+      # Step 2: Setup Bastion with Legacy Auth Key
       # ========================================
       - name: Setup OpenStack Bastion with Tailscale (Auth Key)
         id: bastion
         uses: lfreleng-actions/tailscale-openstack-bastion-action@91edc3a5dc6d777d1d43de7dd58678833783aafd # v0.1.6
         with:
           operation: setup
-          tailscale_auth_key: ${{ secrets.TAILSCALE_AUTH_KEY }}
+          tailscale_auth_key: ${{ steps.authkey.outputs.key }}
           openstack_auth_url: ${{ secrets.OPENSTACK_AUTH_URL }}
           openstack_project_id: ${{ secrets.OPENSTACK_PROJECT_ID }}
           openstack_username: ${{ secrets.OPENSTACK_USERNAME }}
@@ -148,7 +187,7 @@ jobs:
           debug_mode: ${{ inputs.debug_mode || 'false' }}
 
       # ========================================
-      # Step 2: Run Packer Build Action
+      # Step 3: Run Packer Build Action
       # ========================================
       - name: Build Packer Image
         uses: $/
@@ -169,7 +208,7 @@ jobs:
           openstack_domain_name: ${{ secrets.OPENSTACK_DOMAIN_NAME }}
 
       # ========================================
-      # Step 3: Teardown Bastion
+      # Step 4: Teardown Bastion
       # ========================================
       - name: Teardown Bastion Host
         if: always()
