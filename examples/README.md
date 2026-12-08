@@ -203,8 +203,10 @@ packer fmt -recursive templates/
 2. **Separate Concerns:** Use different templates for different purposes
 3. **Version Plugins:** Pin each plugin to an exact version in
    `required_plugins` (`version = "1.1.4"`, not `>= 1.1.2`). Packer
-   keeps no lock file, and the action installs the newest version a
-   constraint allows on every run
+   keeps no lock file. Where no installed plugin satisfies the
+   constraint, as on a fresh hosted runner, the action installs the
+   newest version it allows; a runner that keeps its plugins keeps one
+   that satisfies it
 4. **Test Locally:** Validate before pushing to GitHub
 5. **Document:** Add comments explaining complex configurations
 6. **Modular Provisioning:** Break provisioning into reusable scripts
