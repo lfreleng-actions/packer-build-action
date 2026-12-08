@@ -103,6 +103,16 @@ def test_init_step_succeeds_when_plugins_resolve(tmp_path: Path) -> None:
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+def test_init_step_never_upgrades_plugins() -> None:
+    """The template's constraint alone decides a plugin's version."""
+    commands = [
+        line
+        for line in _init_step_script().splitlines()
+        if not line.lstrip().startswith("#")
+    ]
+    assert not [line for line in commands if "-upgrade" in line]
+
+
 def test_validate_script_shows_init_error(tmp_path: Path) -> None:
     """validate-packer.sh prints Packer's error when init fails."""
     template_dir = tmp_path / "packer"
