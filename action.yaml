@@ -200,7 +200,7 @@ runs:
 
     - name: Enforce HTTPS for apt
       if: runner.os == 'Linux' && steps.check-jq.outputs.missing == 'true'
-      uses: lfreleng-actions/apt-https-enforce-action@107838afeb79d37aeddb2b7f227f80f51df25180  # v0.0.1
+      uses: lfreleng-actions/apt-https-enforce-action@80df6ae0e390442a578f72ea294c242532d1b3d4  # v0.0.2
       with:
         http_fallback_override: ${{ inputs.apt_http_fallback_override }}
 
