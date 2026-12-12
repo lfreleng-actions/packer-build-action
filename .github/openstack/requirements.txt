@@ -546,9 +546,9 @@ python-keystoneclient==6.0.0 \
 python-manilaclient==6.3.0 \
     --hash=sha256:92d73667a1ac20ab083588e8912b59769be0706f20fb6e9845ec06d3d72723d4 \
     --hash=sha256:d2ecbf96ffa95c1f6ba306cab969a15666d4516576334dbdf3c67baccdfbf0c6
-python-openstackclient==10.6.0 \
-    --hash=sha256:1b1f321820fb7a9f94f8119cd80827ab2e55da1afbff2eb8eb50f570d65f3d1c \
-    --hash=sha256:abca80ab04e40c3045dcedeff55620b58ceb1a5cdb96f437be79f4add64d11b6
+python-openstackclient==10.7.0 \
+    --hash=sha256:8a13d2bf57a99e3bb4501658ddaafb09e0a9438ed73c7255b3ebdc18c399c14d \
+    --hash=sha256:91e13a6851459921feab9762ddf5dc697cad344f88b36d61a22140a3713e6291
 pyyaml==6.0.3 \
     --hash=sha256:00c4bdeba853cc34e7dd471f16b4114f4162dc03e6b7afcc2128711f0eca823c \
     --hash=sha256:0150219816b6a1fa26fb4699fb7daa9caf09eb1999f3b70fb6e786805e80375a \
