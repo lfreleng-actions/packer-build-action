@@ -139,7 +139,7 @@ repos:
         # The tests import yaml; pyyaml pinned as in tests/requirements.txt
         additional_dependencies:
           - pyyaml==6.0.5
-          - types-PyYAML==6.0.12.20261220
+          - types-PyYAML==6.0.12.20261223
 
   - repo: https://github.com/lfreleng-actions/gha-workflow-linter
     rev: 429636bd7e1772e7f92deb4e509a2031e6f4771b  # frozen: v1.16.0
